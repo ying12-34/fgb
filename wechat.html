@@ -1,0 +1,771 @@
+```html
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Seoul Ina · 最终版</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Inter:wght@100;200;300;400&display=swap" rel="stylesheet">
+    <style>
+        :root { --top-bg: #f8f8f8; --card-bg: #ffffff; --ink: #1a1a1a; --gray: #b0b0b0; --line: #f2f2f2; }
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; margin: 0; padding: 0; }
+        body { margin: 0; background: var(--top-bg); color: var(--ink); font-family: 'Tenor Sans', sans-serif; letter-spacing: 0.05em; height: 100%; }
+
+        .nav-header { position: fixed; top: 0; width: 100%; height: 110px; display: flex; align-items: flex-end; justify-content: center; background: var(--top-bg); z-index: 100; padding-bottom: 25px; }
+        .title-wrap { text-align: center; }
+        .sub-tag { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 10px; color: #bbb; display: block; margin-bottom: 4px; letter-spacing: 3px; }
+        .nav-header h2 { font-size: 13px; font-weight: 400; letter-spacing: 7px; text-transform: uppercase; margin: 0; color: #222; }
+        .header-action { position: absolute; right: 35px; bottom: 22px; font-size: 26px; font-weight: 100; cursor: pointer; color: #ddd; transition: 0.3s; }
+
+        .main-container { margin-top: 110px; background: var(--card-bg); border-radius: 48px 48px 0 0; min-height: 100vh; padding-bottom: 150px; position: relative; box-shadow: 0 -10px 40px rgba(0,0,0,0.02); }
+        .content-inner { padding: 45px 35px; }
+
+        .feed-top {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            margin-bottom: 70px;
+            cursor: pointer;
+            background: #e0e0e0;
+            overflow: visible;
+            border-radius: 48px 48px 0 0;
+        }
+        .feed-cover {
+            width: 100%;
+            height: 100%;
+            background-color: #e0e0e0;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            transition: opacity 0.2s;
+            border-radius: 48px 48px 0 0;
+        }
+        .feed-cover:hover { opacity: 0.8; }
+
+        .feed-avatar {
+            position: absolute;
+            bottom: -35px;
+            right: 40px;
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            background: #fff;
+            padding: 2px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            cursor: pointer;
+            z-index: 200;
+            overflow: hidden;
+        }
+        .feed-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 14px;
+            object-fit: cover;
+            background: #e0e0e0;
+            display: block;
+        }
+
+        .contact-avatar {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            margin-right: 20px;
+            background: #e0e0e0;
+            object-fit: cover;
+        }
+
+        .p-ava {
+            width: 80px; height: 80px;
+            border-radius: 16px;
+            border: 0.5px solid #f0f0f0;
+            margin-bottom: 35px;
+            overflow: hidden;
+            cursor: pointer;
+            background: #e0e0e0;
+        }
+        .p-ava img { width: 100%; height: 100%; object-fit: cover; }
+
+        .avatar-preview {
+            width: 80px; height: 80px;
+            border-radius: 14px;
+            background: #e0e0e0;
+            margin-bottom: 10px;
+            object-fit: cover;
+            border: 1px solid #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+
+        .friend-select-item .friend-avatar {
+            width: 40px; height: 40px;
+            border-radius: 8px;
+            background: #e0e0e0;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+
+        .feed-posts { padding: 0 35px; position: relative; }
+        .post-box {
+            margin-bottom: 45px;
+            position: relative;
+            border-bottom: 0.5px solid var(--line);
+            padding-bottom: 25px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .post-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #e0e0e0;
+            margin-right: 12px;
+            object-fit: cover;
+        }
+        .post-author {
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            color: var(--ink);
+            line-height: 44px;
+        }
+
+        .post-img { width: 100%; border-radius: 28px; filter: saturate(0.8); margin-bottom: 18px; background: #e0e0e0; display: block; min-height: 200px; object-fit: cover; }
+        .post-img[src=""] { display: none; }
+        .post-txt { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 200; line-height: 1.8; color: #777; letter-spacing: 0.02em; margin-bottom: 10px; }
+
+        .post-time {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 200;
+            color: var(--gray);
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: 0.5px solid var(--line);
+            border-radius: 16px;
+            padding: 4px 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 10px;
+            font-weight: 300;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #aaa;
+            cursor: pointer;
+            transition: 0.1s;
+            margin-left: auto;
+            display: inline-block;
+        }
+        .delete-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .empty-feed { text-align: center; color: var(--gray); padding: 80px 20px; font-family: 'Inter', sans-serif; font-size: 12px; letter-spacing: 2px; }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 26px 0;
+            border-bottom: 0.5px solid var(--line);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        .item-label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink); }
+        .item-arrow { width: 6px; height: 6px; border-top: 0.8px solid #ddd; border-right: 0.8px solid #ddd; transform: rotate(45deg); }
+
+        .contact-row {
+            display: flex; align-items: center; padding: 16px 0; border-bottom: 0.5px solid var(--line);
+            cursor: pointer;
+        }
+        .contact-info h4 {
+            font-size: 13px; font-weight: 400; letter-spacing: 2px; margin-bottom: 4px;
+            text-transform: uppercase; color: var(--ink);
+        }
+        .contact-info p {
+            font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 200;
+            color: var(--gray); letter-spacing: 0.5px;
+        }
+
+        .create-group-btn {
+            display: inline-block; margin: 20px 0 10px;
+            font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--gray); border: 0.5px solid var(--line); padding: 10px 20px;
+            border-radius: 40px; cursor: pointer; transition: 0.2s;
+        }
+        .create-group-btn:hover { background: var(--line); }
+
+        .p-head { padding-top: 10px; margin-bottom: 65px; }
+        .p-name {
+            font-size: 32px; font-weight: 400; margin: 0; letter-spacing: -1.5px;
+            color: var(--ink); cursor: pointer; display: inline-block;
+            border-bottom: 1px dashed transparent; transition: border-color 0.2s;
+        }
+        .p-name:hover { border-bottom-color: var(--gray); }
+        .p-bio {
+            font-family: 'Inter', sans-serif; font-size: 13px; color: var(--gray);
+            font-weight: 200; margin-top: 12px; line-height: 1.8; cursor: pointer;
+            border-bottom: 1px dashed transparent; transition: border-color 0.2s;
+        }
+        .p-bio:hover { border-bottom-color: var(--gray); }
+
+        .tab-bar { position: fixed; bottom: 20px; width: 100%; height: 95px; background: rgba(255,255,255,0.85); backdrop-filter: blur(25px); display: flex; justify-content: space-around; align-items: center; padding-bottom: 30px; border-top: 0.5px solid var(--line); z-index: 100; }
+        .tab-btn { cursor: pointer; display: flex; flex-direction: column; align-items: center; opacity: 0.2; transition: 0.4s ease; }
+        .tab-btn.active { opacity: 1; }
+        .tab-dot { width: 3px; height: 3px; background: #000; border-radius: 50%; margin-bottom: 12px; }
+        .tab-txt { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; }
+
+        .view { display: none; }
+        .view.active { display: block; animation: pageUp 0.7s cubic-bezier(0.15, 1, 0.3, 1); }
+        @keyframes pageUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .modal-overlay {
+            display: none; position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.2); backdrop-filter: blur(8px); z-index: 300;
+            align-items: center; justify-content: center;
+        }
+        .modal-card {
+            background: white; width: 80%; max-width: 380px; border-radius: 48px;
+            padding: 40px 30px; box-shadow: 0 25px 50px rgba(0,0,0,0.05);
+            max-height: 80vh; overflow-y: auto;
+        }
+        .modal-title { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; text-align: center; margin-bottom: 30px; color: var(--ink); }
+        .avatar-upload { display: flex; flex-direction: column; align-items: center; margin-bottom: 30px; }
+        .upload-hint { font-size: 9px; letter-spacing: 1px; color: var(--gray); }
+        .field { margin-bottom: 25px; }
+        .field label { display: block; font-size: 9px; letter-spacing: 2px; margin-bottom: 8px; text-transform: uppercase; color: var(--gray); }
+        .field input, .field textarea {
+            width: 100%; padding: 14px 0; border: none; border-bottom: 0.5px solid var(--line);
+            font-size: 14px; background: transparent; outline: none;
+            font-family: 'Inter', sans-serif; font-weight: 200;
+        }
+        .field textarea { resize: vertical; min-height: 60px; }
+        .modal-actions { display: flex; gap: 15px; margin-top: 40px; }
+        .modal-btn {
+            flex: 1; padding: 14px; border-radius: 40px; border: 0.5px solid var(--line);
+            background: white; font-size: 11px; letter-spacing: 2px;
+            text-transform: uppercase; cursor: pointer; color: var(--ink);
+        }
+        .modal-btn.primary { background: var(--ink); color: white; border: none; }
+        .image-preview-area { margin: 20px 0; text-align: center; }
+        .image-preview-area img {
+            max-width: 100%; max-height: 200px; border-radius: 20px;
+            border: 0.5px solid var(--line); display: none; background: #e0e0e0;
+        }
+        .choose-image-btn {
+            display: inline-block; margin: 10px 0;
+            font-size: 10px; letter-spacing: 2px; color: var(--gray);
+            border: 0.5px solid var(--line); padding: 10px 20px;
+            border-radius: 40px; cursor: pointer;
+        }
+        .friend-select-item {
+            display: flex; align-items: center; padding: 10px 0;
+            border-bottom: 0.5px solid var(--line);
+        }
+        .friend-select-item input[type="checkbox"] {
+            margin-right: 15px; width: 18px; height: 18px;
+        }
+        .friend-select-item .friend-name {
+            font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+        }
+        #avatar-input, #cover-input, #post-image-input, #modal-avatar-input { display: none; }
+    </style>
+</head>
+<body>
+
+    <input type="file" id="avatar-input" accept="image/*" onchange="updateAvatar(this)">
+    <input type="file" id="cover-input" accept="image/*" onchange="updateCover(this)">
+    <input type="file" id="post-image-input" accept="image/*" onchange="previewPostImage(this)">
+    <input type="file" id="modal-avatar-input" accept="image/*" onchange="previewModalAvatar(this)">
+
+    <nav class="nav-header">
+        <div class="title-wrap">
+            <span class="sub-tag" id="nav-sub">Studio / archive</span>
+            <h2 id="nav-title">Messages</h2>
+        </div>
+        <div class="header-action" id="header-plus" onclick="handlePlus()">+</div>
+    </nav>
+
+    <div class="main-container">
+        <div id="v-chat" class="view active content-inner">
+            <div id="chats-list"></div>
+        </div>
+        <div id="v-user" class="view content-inner">
+            <div style="font-size:9px; color:#ccc; letter-spacing:3px; margin-bottom:25px;">DIRECTORY</div>
+            <div class="create-group-btn" onclick="openCreateGroupModal()">+ 创建群聊</div>
+            <div id="contacts-list"></div>
+        </div>
+        <div id="v-feed" class="view">
+            <div class="feed-top" onclick="document.getElementById('cover-input').click()">
+                <div class="feed-cover" id="feedCover" style="background-color: #e0e0e0;"></div>
+                <div class="feed-avatar" onclick="event.stopPropagation();triggerUpload()"><img id="feedAvatar" src=""></div>
+            </div>
+            <div class="feed-posts" id="moments-feed"></div>
+        </div>
+        <div id="v-self" class="view content-inner">
+            <div class="p-head">
+                <div class="p-ava" onclick="triggerUpload()"><img id="selfAvatar" src=""></div>
+                <h1 class="p-name" id="selfName" onclick="editNickname()">unnamed</h1>
+                <p class="p-bio" id="selfBio" onclick="editBio()">Focus on the essential.<br>Seoul based archive.</p>
+            </div>
+            <div class="item-row" onclick="alert('人设功能开发中')"><span class="item-label">人设</span><div class="item-arrow"></div></div>
+            <div class="item-row" onclick="alert('收藏功能开发中')"><span class="item-label">收藏</span><div class="item-arrow"></div></div>
+            <div class="item-row" onclick="alert('钱包功能开发中')"><span class="item-label">钱包</span><div class="item-arrow"></div></div>
+            <a class="item-row" href="javascript:void(0)"><span class="item-label">设置</span><div class="item-arrow"></div></a>
+        </div>
+    </div>
+
+    <div class="tab-bar">
+        <div class="tab-btn active" onclick="tab('chat', 'Messages', 'Studio / archive', this)"><div class="tab-dot"></div><div class="tab-txt">Chat</div></div>
+        <div class="tab-btn" onclick="tab('user', 'Contacts', 'Public / connection', this)"><div class="tab-dot"></div><div class="tab-txt">User</div></div>
+        <div class="tab-btn" onclick="tab('feed', 'Feed', 'Memories / visual', this)"><div class="tab-dot"></div><div class="tab-txt">Feed</div></div>
+        <div class="tab-btn" onclick="tab('self', 'Profile', 'Identity / self', this)"><div class="tab-dot"></div><div class="tab-txt">Self</div></div>
+    </div>
+
+    <div id="addFriendModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-title">添加好友</div>
+            <div class="avatar-upload">
+                <img id="modal-avatar-preview" class="avatar-preview" src="" onclick="triggerModalUpload()">
+                <span class="upload-hint">点击头像上传</span>
+            </div>
+            <div class="field"><label>昵称</label><input type="text" id="friend-name" placeholder=""></div>
+            <div class="field"><label>备注</label><input type="text" id="friend-remark" placeholder=""></div>
+            <div class="field"><label>人设</label><input type="text" id="friend-persona" placeholder="无字数限制"></div>
+            <div class="modal-actions">
+                <button class="modal-btn" onclick="closeModal('addFriendModal')">取消</button>
+                <button class="modal-btn primary" onclick="submitAddFriend()">完成</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="createGroupModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-title">创建群聊</div>
+            <div class="field"><label>群名称</label><input type="text" id="group-name" placeholder=""></div>
+            <div class="field"><label>选择好友</label></div>
+            <div id="friend-select-list" style="max-height: 200px; overflow-y: auto;"></div>
+            <div class="modal-actions">
+                <button class="modal-btn" onclick="closeModal('createGroupModal')">取消</button>
+                <button class="modal-btn primary" onclick="submitCreateGroup()">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="postModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-title">发布动态</div>
+            <div class="field"><label>文字</label><textarea id="post-caption" placeholder="说点什么..." rows="3"></textarea></div>
+            <div class="image-preview-area">
+                <img id="post-image-preview" src="" style="background-color: #e0e0e0;">
+                <div class="choose-image-btn" onclick="document.getElementById('post-image-input').click()">选择图片</div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn" onclick="closeModal('postModal')">取消</button>
+                <button class="modal-btn primary" onclick="submitPost()">发布</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 私聊界面已完全删除，仅保留添加好友功能 -->
+
+    <script>
+        (function() {
+            const CURRENT_USER_ID = 'current';
+
+            function loadData() {
+                const saved = localStorage.getItem('seoul_ina_data');
+                if (saved) {
+                    try {
+                        return JSON.parse(saved);
+                    } catch (e) {}
+                }
+                return {
+                    currentUser: {
+                        id: CURRENT_USER_ID,
+                        nickname: 'unnamed',
+                        avatar: '',
+                        bio: 'Focus on the essential.\nSeoul based archive.',
+                        cover: ''
+                    },
+                    contacts: [],
+                    moments: []
+                };
+            }
+
+            let state = loadData();
+            let currentUser = state.currentUser;
+            let contacts = state.contacts;
+            let moments = state.moments;
+
+            function generateId() { return Date.now() + '-' + Math.random().toString(36).substr(2,9); }
+
+            function saveData() {
+                const data = { currentUser, contacts, moments };
+                localStorage.setItem('seoul_ina_data', JSON.stringify(data));
+            }
+
+            function formatTimestamp(timestamp) {
+                const date = new Date(timestamp);
+                const now = new Date();
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const targetDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+                if (targetDay.getTime() === today.getTime()) {
+                    const hours = date.getHours().toString().padStart(2, '0');
+                    const minutes = date.getMinutes().toString().padStart(2, '0');
+                    return `${hours}:${minutes}`;
+                }
+                const yesterday = new Date(today);
+                yesterday.setDate(yesterday.getDate() - 1);
+                if (targetDay.getTime() === yesterday.getTime()) {
+                    return '昨天';
+                }
+                if (date.getFullYear() === now.getFullYear()) {
+                    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+                    const day = date.getDate().toString().padStart(2, '0');
+                    return `${month}-${day}`;
+                }
+                const year = date.getFullYear();
+                const month = (date.getMonth() + 1).toString().padStart(2, '0');
+                const day = date.getDate().toString().padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            window.deleteMoment = function(id) {
+                if (confirm('是否删除这条说说？')) {
+                    moments = moments.filter(m => m.id !== id);
+                    saveData();
+                    renderMoments();
+                }
+            };
+
+            function getUserInfo(userId) {
+                if (userId === CURRENT_USER_ID) {
+                    return {
+                        avatar: currentUser.avatar,
+                        nickname: currentUser.nickname
+                    };
+                } else {
+                    // 没有其他用户动态，返回空
+                    return { avatar: '', nickname: '' };
+                }
+            }
+
+            function renderContacts() {
+                const container = document.getElementById('contacts-list');
+                if (!container) return;
+                if (contacts.length === 0) {
+                    container.innerHTML = '<div style="padding:40px 0; text-align:center; color:var(--gray);">暂无联系人，点击右上角“+”添加</div>';
+                    return;
+                }
+                let html = '';
+                contacts.forEach(c => {
+                    const displayName = c.remark || c.name;
+                    const sub = c.persona || (c.type === 'group' ? '群聊' : '好友');
+                    html += `<div class="contact-row" data-friend-id="${c.id}">
+                        <img class="contact-avatar" src="${c.avatar || ''}" onerror="this.src=''; this.style.background='#e0e0e0';">
+                        <div class="contact-info">
+                            <h4>${displayName}</h4>
+                            <p>${sub}</p>
+                        </div>
+                    </div>`;
+                });
+                container.innerHTML = html;
+            }
+
+            function renderChats() {
+                const container = document.getElementById('chats-list');
+                if (!container) return;
+                if (contacts.length === 0) {
+                    container.innerHTML = '<div style="padding:40px 0; text-align:center; color:var(--gray);">暂无联系人，添加好友后显示</div>';
+                    return;
+                }
+                let html = '';
+                contacts.forEach(c => {
+                    const displayName = c.remark || c.name;
+                    const sub = c.persona || (c.type === 'group' ? '群聊' : '好友');
+                    html += `<div class="contact-row" data-friend-id="${c.id}">
+                        <img class="contact-avatar" src="${c.avatar || ''}" onerror="this.src=''; this.style.background='#e0e0e0';">
+                        <div class="contact-info">
+                            <h4>${displayName}</h4>
+                            <p>${sub}</p>
+                        </div>
+                    </div>`;
+                });
+                container.innerHTML = html;
+            }
+
+            function renderMoments() {
+                const feed = document.getElementById('moments-feed');
+                if (!feed) return;
+                if (!moments.length) {
+                    feed.innerHTML = '<div class="empty-feed">暂无动态</div>';
+                    return;
+                }
+                const sorted = [...moments].sort((a,b)=> (b.timestamp||0)-(a.timestamp||0));
+                let html = '';
+                sorted.forEach(m => {
+                    const userInfo = getUserInfo(m.userId);
+                    const imgHtml = m.image ? `<img src="${m.image}" class="post-img" onerror="this.src=''; this.style.background='#e0e0e0';">` : '';
+                    const timeStr = formatTimestamp(m.timestamp);
+                    const deleteBtn = (m.userId === CURRENT_USER_ID) 
+                        ? `<div style="display: flex; justify-content: flex-end;"><button class="delete-btn" onclick="deleteMoment('${m.id}')">删除</button></div>`
+                        : '';
+                    html += `<div class="post-box" data-id="${m.id}">
+                        <div class="post-header">
+                            <img class="post-avatar" src="${userInfo.avatar}" onerror="this.src=''; this.style.background='#e0e0e0';">
+                            <span class="post-author">${escapeHtml(userInfo.nickname)}</span>
+                        </div>
+                        ${imgHtml}
+                        <p class="post-txt">${escapeHtml(m.caption) || ''}</p>
+                        <span class="post-time">${timeStr}</span>
+                        ${deleteBtn}
+                    </div>`;
+                });
+                feed.innerHTML = html;
+            }
+
+            function escapeHtml(unsafe) { if(!unsafe) return ''; return unsafe.replace(/[&<>"]/g, m => { if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; if(m==='"') return '&quot;'; return m; }); }
+
+            window.updateAvatar = function(input) {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        currentUser.avatar = e.target.result;
+                        document.getElementById('selfAvatar').src = currentUser.avatar;
+                        document.getElementById('feedAvatar').src = currentUser.avatar;
+                        saveData();
+                        renderMoments();
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            };
+            window.triggerUpload = function() { document.getElementById('avatar-input').click(); };
+            
+            window.updateCover = function(input) {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        currentUser.cover = e.target.result;
+                        document.getElementById('feedCover').style.backgroundImage = `url('${currentUser.cover}')`;
+                        document.getElementById('feedCover').style.backgroundColor = '';
+                        saveData();
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            };
+
+            window.editNickname = function() {
+                const newName = prompt('编辑昵称', currentUser.nickname);
+                if (newName !== null && newName.trim()) {
+                    currentUser.nickname = newName.trim();
+                    document.getElementById('selfName').innerText = currentUser.nickname;
+                    saveData();
+                    renderMoments();
+                }
+            };
+            window.editBio = function() {
+                const newBio = prompt('编辑签名', currentUser.bio);
+                if (newBio !== null) {
+                    currentUser.bio = newBio;
+                    document.getElementById('selfBio').innerText = currentUser.bio;
+                    saveData();
+                }
+            };
+
+            window.tab = function(vId, tt, sub, el) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                el.classList.add('active');
+                document.getElementById('nav-title').innerText = tt;
+                document.getElementById('nav-sub').innerText = sub;
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                document.getElementById('v-' + vId).classList.add('active');
+                
+                const btn = document.getElementById('header-plus');
+                btn.style.opacity = (vId === 'chat' || vId === 'feed') ? '1' : '0';
+                btn.style.pointerEvents = (vId === 'chat' || vId === 'feed') ? 'auto' : 'none';
+                window.scrollTo(0,0);
+
+                if (vId === 'chat') renderChats();
+                if (vId === 'user') renderContacts();
+                if (vId === 'feed') renderMoments();
+            };
+
+            window.handlePlus = function() {
+                const activeId = document.querySelector('.view.active').id;
+                if (activeId === 'v-chat') {
+                    openAddFriendModal();
+                } else if (activeId === 'v-feed') {
+                    document.getElementById('post-caption').value = '';
+                    document.getElementById('post-image-preview').style.display = 'none';
+                    document.getElementById('post-image-preview').src = '';
+                    document.getElementById('postModal').style.display = 'flex';
+                }
+            };
+
+            window.previewPostImage = function(input) {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('post-image-preview').src = e.target.result;
+                        document.getElementById('post-image-preview').style.display = 'block';
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            };
+
+            window.submitPost = function() {
+                const caption = document.getElementById('post-caption').value.trim();
+                const imagePreview = document.getElementById('post-image-preview');
+                let imageData = '';
+                if (imagePreview.src && imagePreview.style.display !== 'none') {
+                    imageData = imagePreview.src;
+                }
+                if (!caption && !imageData) {
+                    alert('请输入文字或选择图片');
+                    return;
+                }
+                moments.push({
+                    id: 'mom_' + generateId(),
+                    userId: CURRENT_USER_ID,
+                    image: imageData || '',
+                    caption: caption || ' ',
+                    timestamp: Date.now()
+                });
+                saveData();
+                renderMoments();
+                closeModal('postModal');
+            };
+
+            window.openCreateGroupModal = function() {
+                const listDiv = document.getElementById('friend-select-list');
+                const friends = contacts.filter(c => c.type === 'friend');
+                if (friends.length === 0) {
+                    listDiv.innerHTML = '<div style="color:var(--gray); text-align:center;">暂无好友，请先添加好友</div>';
+                } else {
+                    let html = '';
+                    friends.forEach(f => {
+                        const displayName = f.remark || f.name;
+                        html += `<div class="friend-select-item">
+                            <input type="checkbox" value="${f.id}" id="friend_${f.id}">
+                            <img class="friend-avatar" src="${f.avatar || ''}" onerror="this.src=''; this.style.background='#e0e0e0';">
+                            <label class="friend-name" for="friend_${f.id}">${displayName}</label>
+                        </div>`;
+                    });
+                    listDiv.innerHTML = html;
+                }
+                document.getElementById('group-name').value = '';
+                document.getElementById('createGroupModal').style.display = 'flex';
+            };
+
+            window.submitCreateGroup = function() {
+                const groupName = document.getElementById('group-name').value.trim();
+                if (!groupName) { alert('请输入群名称'); return; }
+                const checkboxes = document.querySelectorAll('#friend-select-list input[type="checkbox"]:checked');
+                if (checkboxes.length === 0) { alert('请选择至少一位好友'); return; }
+                const selectedIds = Array.from(checkboxes).map(cb => cb.value);
+                const selectedFriends = contacts.filter(c => selectedIds.includes(c.id));
+                const memberNames = selectedFriends.map(f => f.remark || f.name).join(', ');
+                const newGroup = {
+                    id: 'g_' + generateId(),
+                    type: 'group',
+                    name: groupName,
+                    remark: groupName,
+                    membersStr: memberNames,
+                    avatar: ''
+                };
+                contacts.push(newGroup);
+                saveData();
+                renderContacts(); renderChats();
+                closeModal('createGroupModal');
+                alert(`群聊「${groupName}」创建成功`);
+            };
+
+            let modalAvatarBase64 = null;
+            window.openAddFriendModal = function() {
+                document.getElementById('addFriendModal').style.display = 'flex';
+                document.getElementById('friend-name').value = '';
+                document.getElementById('friend-remark').value = '';
+                document.getElementById('friend-persona').value = '';
+                document.getElementById('modal-avatar-preview').src = '';
+                modalAvatarBase64 = null;
+            };
+            window.closeModal = function(modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            };
+            window.triggerModalUpload = function() { document.getElementById('modal-avatar-input').click(); };
+            window.previewModalAvatar = function(input) {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        modalAvatarBase64 = e.target.result;
+                        document.getElementById('modal-avatar-preview').src = modalAvatarBase64;
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            };
+            window.submitAddFriend = function() {
+                const name = document.getElementById('friend-name').value.trim();
+                if (!name) { alert('昵称不能为空'); return; }
+                const remark = document.getElementById('friend-remark').value.trim();
+                const persona = document.getElementById('friend-persona').value.trim();
+                let avatar = modalAvatarBase64 || '';
+                const newFriend = {
+                    id: 'f_' + generateId(),
+                    type: 'friend',
+                    name: name,
+                    remark: remark || name,
+                    persona: persona || '新朋友',
+                    avatar: avatar
+                };
+                contacts.push(newFriend);
+                saveData();
+                renderContacts(); renderChats();
+                closeModal('addFriendModal');
+                alert(`好友 ${name} 已添加`);
+            };
+
+            moments.forEach(m => {
+                if (!m.userId) {
+                    m.userId = CURRENT_USER_ID;
+                }
+            });
+
+            function init() {
+                document.getElementById('selfName').innerText = currentUser.nickname;
+                document.getElementById('selfAvatar').src = currentUser.avatar || '';
+                document.getElementById('feedAvatar').src = currentUser.avatar || '';
+                document.getElementById('selfBio').innerText = currentUser.bio;
+                if (currentUser.cover) {
+                    document.getElementById('feedCover').style.backgroundImage = `url('${currentUser.cover}')`;
+                    document.getElementById('feedCover').style.backgroundColor = '';
+                } else {
+                    document.getElementById('feedCover').style.backgroundImage = '';
+                    document.getElementById('feedCover').style.backgroundColor = '#e0e0e0';
+                }
+                renderContacts(); renderChats(); renderMoments();
+                document.querySelector('.tab-btn.active').click();
+            }
+            init();
+
+            document.getElementById('addFriendModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal('addFriendModal');
+            });
+            document.getElementById('createGroupModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal('createGroupModal');
+            });
+            document.getElementById('postModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal('postModal');
+            });
+        })();
+    </script>
+</body>
+</html>
+```

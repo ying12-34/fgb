@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Vault Studio Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Noto+Sans+SC:wght@200;300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #FFFFFF;
+            --text-main: #1A1A1A;
+            --text-sub: #AFAFAF;
+            --line: #F5F5F5;
+            --accent: #D4B8B1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text-main); font-family: 'Noto Sans SC', sans-serif; padding: 0 30px; overflow: hidden; }
+
+        .nav-header { padding: 85px 0 20px 0; display: flex; align-items: center; justify-content: space-between; }
+        .header-title { font-family: 'Montserrat'; font-size: 10px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
+        .balance-section { margin: 30px 0 50px 0; }
+        .label { font-family: 'Montserrat'; font-size: 10px; color: var(--text-sub); letter-spacing: 2px; margin-bottom: 8px; display: block; }
+        .amount { font-family: 'Montserrat'; font-size: 40px; font-weight: 500; letter-spacing: -1.5px; }
+        .amount span { font-size: 18px; margin-right: 4px; }
+
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+        .item-content h3 { font-size: 15px; font-weight: 400; }
+        .item-index { font-family: 'Montserrat'; font-size: 12px; color: var(--text-sub); opacity: 0.5; }
+
+        .page-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #FFFFFF; z-index: 100;
+            display: none; flex-direction: column;
+            padding: 85px 30px 40px 30px;
+            overflow-y: auto;
+        }
+
+        .close-area { margin-bottom: 40px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 11px; font-family: 'Montserrat'; letter-spacing: 1.5px; }
+
+        .invest-group { margin-top: 10px; }
+        .invest-card {
+            padding: 25px 0;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+        }
+        .invest-meta { display: flex; flex-direction: column; gap: 4px; }
+        .invest-tag { 
+            font-family: 'Montserrat'; font-size: 9px; 
+            letter-spacing: 1px; color: var(--text-sub); 
+            text-transform: uppercase; margin-bottom: 4px;
+        }
+        .invest-name { font-size: 15px; font-weight: 400; color: var(--text-main); }
+        .invest-return { font-family: 'Montserrat'; font-size: 16px; font-weight: 500; text-align: right; }
+        .invest-return span { font-size: 10px; color: var(--text-sub); font-weight: 300; display: block; margin-top: 2px; }
+
+        .input-money { border: none; border-bottom: 1px solid var(--line); width: 100%; font-size: 32px; font-family: 'Montserrat'; padding: 10px 0; outline: none; margin-top: 20px; }
+        .btn-action { margin-top: 30px; width: 100%; height: 52px; background: var(--text-main); color: #fff; border: none; font-size: 13px; letter-spacing: 1.5px; border-radius: 4px; cursor: pointer; }
+        .card-visual { background: #1A1A1A; color: #fff; padding: 30px; border-radius: 16px; margin-top: 20px; cursor: pointer; }
+        .card-num { font-family: 'Montserrat'; font-size: 18px; letter-spacing: 3px; margin: 25px 0; }
+        .relative-card { margin-top: 20px; padding: 25px; border: 1px solid var(--line); border-radius: 12px; background: #FAFAFA; }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <!-- 返回主页，改为 history.back -->
+            <div onclick="window.history.back()" style="cursor: pointer; display: flex; align-items: center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M15 18l-6-6 6-6"/>
+                </svg>
+            </div>
+            <div class="header-title">Vault Studio</div>
+        </div>
+        <div style="width: 20px; height: 1px; background: #000;"></div>
+    </nav>
+
+    <main>
+        <section class="balance-section">
+            <span class="label">Personal Assets</span>
+            <div class="amount" id="main-balance"><span>¥</span>50,000.00</div>
+        </section>
+
+        <div class="list-container">
+            <div class="list-item" onclick="showPage('page-bill')">
+                <div class="item-content"><h3>收付款</h3></div><div class="item-index">01</div>
+            </div>
+            <div class="list-item" onclick="showPage('page-earn')">
+                <div class="item-content"><h3>零钱通</h3></div><div class="item-index">02</div>
+            </div>
+            <div class="list-item" onclick="showPage('page-card')">
+                <div class="item-content"><h3>信用卡</h3></div><div class="item-index">03</div>
+            </div>
+            <div class="list-item" onclick="showPage('page-invest')">
+                <div class="item-content"><h3>理财通</h3></div><div class="item-index">04</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 理财通页面 -->
+    <div id="page-invest" class="page-overlay">
+        <div class="close-area" onclick="hidePage()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <span class="label">Investment Selection</span>
+        <div class="invest-group">
+            <div class="invest-card">
+                <div class="invest-meta">
+                    <span class="invest-tag">Archive 01 / Conservative</span>
+                    <h3 class="invest-name">中短债精选组合</h3>
+                </div>
+                <div class="invest-return" style="color: var(--accent);">+3.42%<span>历史年化</span></div>
+            </div>
+            <div class="invest-card">
+                <div class="invest-meta">
+                    <span class="invest-tag">Archive 02 / Growth</span>
+                    <h3 class="invest-name">全球科技领航 ETF</h3>
+                </div>
+                <div class="invest-return" style="color: var(--accent);">+12.8%<span>近一年收益</span></div>
+            </div>
+            <div class="invest-card">
+                <div class="invest-meta">
+                    <span class="invest-tag">Archive 03 / Commodity</span>
+                    <h3 class="invest-name">实物黄金订阅计划</h3>
+                </div>
+                <div class="invest-return" style="color: var(--text-main);">+5.11%<span>现货参考</span></div>
+            </div>
+            <p style="margin-top: 40px; font-size: 10px; color: var(--text-sub); line-height: 2; letter-spacing: 0.5px;">
+                * 投资策展根据您的风险偏好进行更新。所有数据均为模拟展示，不构成投资建议。
+            </p>
+        </div>
+    </div>
+
+    <!-- 零钱通页面 -->
+    <div id="page-earn" class="page-overlay">
+        <div class="close-area" onclick="hidePage()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <span class="label">Transfer to Yield</span>
+        <div style="margin: 24px 0 20px; border-top: 1px solid var(--line); padding-top: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+                <span class="label" style="margin:0;">累计收益</span>
+                <span>
+                    <span style="font-size:18px; margin-right:4px; font-family: 'Montserrat';">¥</span>
+                    <span style="font-size:32px; font-family: 'Montserrat'; font-weight:500; letter-spacing:-1px;" id="totalEarn">743.20</span>
+                </span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12px; color: var(--text-sub);">七日年化</span>
+                <span style="font-family: 'Montserrat'; font-size: 22px; font-weight: 400; color: var(--accent);">2.43<span style="font-size: 12px; color: var(--text-sub); margin-left:2px;">%</span></span>
+            </div>
+            <p style="font-size: 10px; color: var(--text-sub); margin-top: 20px; letter-spacing: 0.3px; line-height:1.5;">
+                收益率每日更新，1元起存，随时可取 · 收益每日分配
+            </p>
+        </div>
+        <input type="number" class="input-money" id="deposit-amount" placeholder="0.00">
+        <button class="btn-action" onclick="executeDeposit()">确认存入并扣除余额</button>
+    </div>
+
+    <!-- 信用卡页面 -->
+    <div id="page-card" class="page-overlay">
+        <div class="close-area" onclick="hidePage()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <div class="card-visual" onclick="toggleCardInfo()">
+            <p style="font-size: 9px; letter-spacing: 2px; opacity: 0.5;">PREMIUM MEMBER</p>
+            <p class="card-num" id="card-display">**** **** **** 3345</p>
+            <div style="display: flex; justify-content: space-between; font-size: 10px; opacity: 0.8; margin-top: 10px;"><span>09 / 28</span><span>VISA</span></div>
+        </div>
+        <!-- 亲属卡区块（默认隐藏，通过 localStorage 控制） -->
+        <div id="relativeCardBlock" style="display: none;">
+            <div class="relative-card">
+                <div class="card-title">母亲赠送的亲属卡</div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <span class="label" style="margin:0">Monthly Limit</span>
+                    <span style="font-family: 'Montserrat'; font-size: 18px;">¥ 5,000</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 收付款页面 -->
+    <div id="page-bill" class="page-overlay">
+        <div class="close-area" onclick="hidePage()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <p style="color:var(--text-sub); font-size: 12px;">No recent transactions.</p>
+    </div>
+
+    <script>
+        (function() {
+            // 从 localStorage 读取余额，默认为 50000
+            let currentBalance = parseFloat(localStorage.getItem('wallet_balance')) || 50000.00;
+            // 亲属卡状态
+            let hasRelativeCard = localStorage.getItem('has_relative_card') === 'true';
+
+            const fullCardNum = "6222 0888 1928 3345";
+            const maskedCardNum = "**** **** **** 3345";
+            let isCardVisible = false;
+
+            // 更新主界面余额显示
+            function updateBalanceDisplay() {
+                document.getElementById('main-balance').innerHTML = `<span>¥</span>${currentBalance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            }
+
+            // 保存余额到 localStorage
+            function saveBalance() {
+                localStorage.setItem('wallet_balance', currentBalance.toString());
+            }
+
+            // 保存亲属卡状态
+            function saveRelativeCardState() {
+                localStorage.setItem('has_relative_card', hasRelativeCard);
+            }
+
+            // 显示指定页面
+            window.showPage = function(id) {
+                document.getElementById(id).style.display = 'flex';
+            };
+
+            // 隐藏所有页面
+            window.hidePage = function() {
+                document.querySelectorAll('.page-overlay').forEach(p => p.style.display = 'none');
+            };
+
+            // 零钱通存入
+            window.executeDeposit = function() {
+                const input = document.getElementById('deposit-amount');
+                const amount = parseFloat(input.value);
+                if (isNaN(amount) || amount <= 0) {
+                    alert('请输入有效金额');
+                    return;
+                }
+                if (amount > currentBalance) {
+                    alert('余额不足');
+                    return;
+                }
+                currentBalance -= amount;
+                // 模拟累计收益增加（可选）
+                let totalEarn = parseFloat(document.getElementById('totalEarn').innerText) || 743.20;
+                totalEarn += amount * 0.0001; // 象征性增加
+                document.getElementById('totalEarn').innerText = totalEarn.toFixed(2);
+                updateBalanceDisplay();
+                saveBalance();
+                hidePage();
+                input.value = '';
+            };
+
+            // 信用卡卡号显示切换
+            window.toggleCardInfo = function() {
+                isCardVisible = !isCardVisible;
+                document.getElementById('card-display').innerText = isCardVisible ? fullCardNum : maskedCardNum;
+            };
+
+            // 初始化亲属卡显示
+            function initRelativeCard() {
+                if (hasRelativeCard) {
+                    document.getElementById('relativeCardBlock').style.display = 'block';
+                } else {
+                    document.getElementById('relativeCardBlock').style.display = 'none';
+                }
+            }
+
+            // 初始化
+            updateBalanceDisplay();
+            initRelativeCard();
+
+            // 可选：移除之前可能存在的返回监听，但保留也无害
+            // document.querySelector('.nav-header .back-btn')?.addEventListener('click', () => window.history.back());
+        })();
+    </script>
+</body>
+</html>

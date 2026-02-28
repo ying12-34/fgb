@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aesthetic Studio | Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Sans+SC:wght@300;400&family=Quicksand:wght@300;400&display=swap" rel="stylesheet">
+    <style id="dynamic-style"></style>
+    <style>
+        :root {
+            --bg-color: #ffffff; 
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-sub: #c0c0c0;
+            --border-color: #f0f0f0;
+            --accent-soft: #fafafa;
+            --reset-bg: #1a1a1a;
+            --reset-text: #ffffff;
+            --ease: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Quicksand', 'Noto Sans SC', sans-serif;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 0 20px 100px 20px;
+            letter-spacing: 0.03em;
+        }
+
+        .container { width: 100%; max-width: 440px; }
+
+        header { 
+            margin-top: 100px;
+            margin-bottom: 30px;
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+        }
+
+        .back-btn {
+            width: 24px; 
+            height: 24px;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            cursor: pointer; 
+            transition: transform 0.3s var(--ease);
+            background: none;
+            border: none;
+        }
+        .back-btn:hover { transform: translateX(-3px); }
+        .back-btn::after {
+            content: ''; 
+            width: 9px; 
+            height: 9px;
+            border-left: 1.5px solid #333; 
+            border-bottom: 1.5px solid #333;
+            transform: rotate(45deg);
+        }
+
+        h1 {
+            font-size: 26px; 
+            font-family: 'Marcellus', serif;
+            letter-spacing: 0.08em; 
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        .section-label {
+            font-size: 10px; color: var(--text-sub); letter-spacing: 0.3em;
+            margin: 0 0 15px 20px; text-transform: uppercase;
+        }
+
+        .bubble-group {
+            background: var(--card-bg); border-radius: 24px;
+            padding: 5px; margin-bottom: 35px; border: 1px solid var(--border-color);
+            box-shadow: 0 4px 25px rgba(0,0,0,0.02);
+        }
+
+        .item { padding: 20px 15px; display: flex; flex-direction: column; gap: 15px; }
+
+        .bubble-preview-container {
+            width: 100%;
+            background: #fcfcfc;
+            background-size: cover;
+            background-position: center;
+            border-radius: 18px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-height: 220px;
+        }
+
+        .preview-bubble {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 13px;
+            background: #f0f0f0;
+            align-self: flex-start;
+            line-height: 1.5;
+            color: #666;
+        }
+
+        .preview-bubble.mine {
+            background: #222;
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .input-bubble-wrapper {
+            background: #fff; border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 15px; transition: all 0.3s var(--ease);
+        }
+        .input-bubble-wrapper:focus-within { border-color: #333; }
+
+        textarea {
+            width: 100%; background: transparent; border: none; outline: none;
+            font-family: inherit; font-size: 13px; color: #333; resize: none;
+        }
+
+        .item-title { font-size: 13px; font-weight: 400; color: #888; margin-bottom: 5px; }
+
+        .row { display: flex; justify-content: space-between; align-items: center; }
+        
+        .range-slider { -webkit-appearance: none; width: 120px; height: 1px; background: #e0e0e0; outline: none; }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 14px; height: 14px; background: #000; border-radius: 50%; cursor: pointer;
+        }
+
+        .btn-mini {
+            font-size: 10px; padding: 8px 16px; border-radius: 2px;
+            border: 1px solid #333; background: transparent;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 0.1em;
+        }
+        .btn-mini:hover { background: #333; color: #fff; }
+        
+        .big-reset-btn {
+            width: 100%; background: var(--reset-bg); color: var(--reset-text);
+            border: none; padding: 22px; border-radius: 2px;
+            font-size: 12px; letter-spacing: 0.4em; cursor: pointer;
+            margin-top: 20px; text-transform: uppercase; transition: 0.3s;
+        }
+        .big-reset-btn:hover { background: #000; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="back-btn" onclick="history.back()"></div>
+        <h1>Studio Editor</h1>
+    </header>
+
+    <p class="section-label">01 Live Preview</p>
+    <div class="bubble-group">
+        <div class="item">
+            <div class="row">
+                <div class="item-title">视觉效果预览</div>
+                <label class="btn-mini">上传背景图</label>
+                <input type="file" id="imageInput" class="hidden" accept="image/*">
+            </div>
+            
+            <div class="bubble-preview-container" id="previewContainer">
+                <div class="preview-bubble">
+                    [ 背景图展示区 ]<br>
+                    上传照片后，会在这里看到背景与文字的叠加效果。
+                </div>
+                <div class="preview-bubble mine">
+                    [ 气泡 CSS 预览 ]<br>
+                    修改下方的“气泡 CSS”，可以改变气泡的颜色、形状或边框。
+                </div>
+                <div style="font-size: 11px; color: #bbb; text-align: center; margin-top: 5px;">
+                    — 字体大小调节会同时影响上方所有文字 —
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="section-label">02 Style Injection</p>
+    <div class="bubble-group">
+        <div class="item">
+            <div class="item-title">字体 CSS (导入自定义字体)</div>
+            <div class="input-bubble-wrapper">
+                <textarea id="fontCss" rows="2" placeholder="@font-face { ... }"></textarea>
+            </div>
+        </div>
+
+        <div class="item" style="border-top: 1px solid var(--border-color);">
+            <div class="row">
+                <div class="item-title">全局字体大小</div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <input type="range" id="fontSize" class="range-slider" min="12" max="24" value="14">
+                    <span id="fontVal" style="font-size: 12px;">14px</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="item" style="border-top: 1px solid var(--border-color);">
+            <div class="item-title">气泡 CSS (定义对话框样式)</div>
+            <div class="input-bubble-wrapper">
+                <textarea id="bubbleCss" rows="3" placeholder=".preview-bubble.mine { background: #ff0000; }"></textarea>
+            </div>
+        </div>
+
+        <div class="item" style="border-top: 1px solid var(--border-color);">
+            <div class="item-title">全局 CSS (其他页面修饰)</div>
+            <div class="input-bubble-wrapper">
+                <textarea id="globalCss" rows="2" placeholder="body { ... }"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <p class="section-label">03 Story</p>
+    <div class="bubble-group">
+        <div class="item">
+            <div class="item-title">叙事文本</div>
+            <div class="input-bubble-wrapper">
+                <textarea id="narrativeText" rows="2" style="font-style: italic;" placeholder="在此输入你的故事..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <button class="big-reset-btn" id="resetBtn">Reset All Settings</button>
+</div>
+
+<script>
+    (function() {
+        // 存储键名
+        const STORAGE_KEY = 'studio_settings';
+
+        // DOM 元素
+        const imageInput = document.getElementById('imageInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const fontCssInput = document.getElementById('fontCss');
+        const bubbleCssInput = document.getElementById('bubbleCss');
+        const globalCssInput = document.getElementById('globalCss');
+        const narrativeInput = document.getElementById('narrativeText');
+        const fontSizeSlider = document.getElementById('fontSize');
+        const fontValDisplay = document.getElementById('fontVal');
+        const dynamicStyle = document.getElementById('dynamic-style');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // 加载保存的设置
+        function loadSettings() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const settings = JSON.parse(saved);
+                    fontCssInput.value = settings.fontCss || '';
+                    bubbleCssInput.value = settings.bubbleCss || '';
+                    globalCssInput.value = settings.globalCss || '';
+                    narrativeInput.value = settings.narrative || '';
+                    fontSizeSlider.value = settings.fontSize || 14;
+                    fontValDisplay.innerText = fontSizeSlider.value + 'px';
+                    if (settings.bgImage) {
+                        previewContainer.style.backgroundImage = `url('${settings.bgImage}')`;
+                    }
+                    updateStyles(); // 应用样式
+                } catch (e) {}
+            }
+        }
+
+        // 保存所有设置
+        function saveSettings() {
+            const settings = {
+                fontCss: fontCssInput.value,
+                bubbleCss: bubbleCssInput.value,
+                globalCss: globalCssInput.value,
+                narrative: narrativeInput.value,
+                fontSize: fontSizeSlider.value,
+                bgImage: previewContainer.style.backgroundImage.slice(5, -2) || '' // 去掉 url("")
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        }
+
+        // 更新动态样式
+        function updateStyles() {
+            const fontSize = fontSizeSlider.value + 'px';
+            const bubbleCss = bubbleCssInput.value;
+            const globalCss = globalCssInput.value;
+            const fontCss = fontCssInput.value;
+            dynamicStyle.innerHTML = `
+                ${fontCss}
+                .preview-bubble { font-size: ${fontSize} !important; }
+                ${bubbleCss}
+                ${globalCss}
+            `;
+        }
+
+        // 事件监听：实时保存并更新样式
+        fontCssInput.addEventListener('input', () => { updateStyles(); saveSettings(); });
+        bubbleCssInput.addEventListener('input', () => { updateStyles(); saveSettings(); });
+        globalCssInput.addEventListener('input', () => { updateStyles(); saveSettings(); });
+        narrativeInput.addEventListener('input', saveSettings);
+        fontSizeSlider.addEventListener('input', (e) => {
+            fontValDisplay.innerText = e.target.value + 'px';
+            updateStyles();
+            saveSettings();
+        });
+
+        // 背景图上传
+        document.querySelector('.btn-mini').addEventListener('click', () => imageInput.click());
+        imageInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewContainer.style.backgroundImage = `url('${e.target.result}')`;
+                    saveSettings();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 重置
+        resetBtn.addEventListener('click', () => {
+            if (confirm('确定重置所有设置吗？')) {
+                fontCssInput.value = '';
+                bubbleCssInput.value = '';
+                globalCssInput.value = '';
+                narrativeInput.value = '';
+                fontSizeSlider.value = 14;
+                fontValDisplay.innerText = '14px';
+                previewContainer.style.backgroundImage = 'none';
+                updateStyles();
+                localStorage.removeItem(STORAGE_KEY);
+                imageInput.value = '';
+            }
+        });
+
+        // 初始化
+        loadSettings();
+        updateStyles();
+    })();
+</script>
+</body>
+</html>

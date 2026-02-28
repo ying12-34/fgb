@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>K-Minimalist Pro · 聊天主界面</title>
+    <style>
+        /* ========== 防止左右滑动 ========== */
+        body, html {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* ========== 原有样式基础 ========== */
+        :root {
+            --bg-main: #ffffff;
+            --bubble-left-white: #ffffff;
+            --bubble-left-border: #eeeeee;
+            --bubble-right-salt: #f2f2f2;
+            --text-main: #1a1a1a;
+            --text-sub: #b0b0b0; 
+            --time-color: #aaaaaa; 
+            --line-color: #f2f2f2;
+            --radius-golden: 12px;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Apple SD Gothic Neo', -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            display: flex;
+            justify-content: center;
+        }
+
+        .phone-container {
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            background-color: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ========== 聊天视图 ========== */
+        .chat-view {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* ========== 原有聊天样式 ========== */
+        .header {
+            padding: 70px 25px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 0.5px solid var(--line-color);
+            z-index: 10;
+            position: sticky;
+            top: 0;
+        }
+        
+        .header-left { display: flex; align-items: center; }
+        .header-right { display: flex; align-items: center; cursor: pointer; }
+        
+        .header-content {
+            padding-left: 15px;
+        }
+        .header-content .role-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1;
+        }
+        .header-content .sub-info {
+            font-size: 11px;
+            color: var(--text-sub);
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .chat-content {
+            flex: 1;
+            padding: 10px 20px;
+            overflow-y: auto;
+            background-color: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .date-line {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: #999999;
+            margin: 30px 0 35px;
+            letter-spacing: 2px;
+        }
+
+        .msg-group {
+            display: flex;
+            margin-bottom: 26px;
+            gap: 12px;
+            align-items: flex-start; 
+        }
+        .msg-group.self { flex-direction: row-reverse; }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            background-color: #f2f2f2;
+            border-radius: 15px;
+            flex-shrink: 0;
+            object-fit: cover;
+        }
+
+        .bubble-wrapper { max-width: 75%; }
+        
+        .bubble {
+            padding: 13px 16px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .bubble-other {
+            background: var(--bubble-left-white);
+            color: var(--text-main);
+            border: 0.8px solid var(--bubble-left-border);
+            border-radius: var(--radius-golden);
+            border-top-left-radius: 4px;
+        }
+        
+        .bubble-self {
+            background: var(--bubble-right-salt);
+            color: var(--text-main);
+            border-radius: var(--radius-golden);
+            border-top-right-radius: 4px;
+        }
+
+        .live-time {
+            font-size: 10px;
+            color: var(--time-color); 
+            margin-top: 6px;
+            padding: 0 4px;
+        }
+        .self .live-time { text-align: right; }
+
+        .footer {
+            padding: 12px 20px 40px;
+            background: #fff;
+            border-top: 0.5px solid var(--line-color);
+            position: relative;
+            z-index: 5;
+        }
+        .input-box-container {
+            display: flex;
+            align-items: center;
+            background: #f5f5f5;
+            border-radius: 26px;
+            padding: 0 8px 0 16px;
+            height: 48px;
+            gap: 12px;
+        }
+        .main-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 14px;
+            color: var(--text-main);
+            height: 100%;
+        }
+
+        .input-icon {
+            font-size: 20px;
+            color: #bbb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .send-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: #000;
+            cursor: pointer;
+            padding: 0 4px;
+            white-space: nowrap;
+        }
+
+        .send-icon-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .chat-content::-webkit-scrollbar { width: 0; }
+
+        /* ========== 加号菜单 ========== */
+        .plus-menu {
+            position: absolute;
+            bottom: 90px;
+            left: 10px;
+            right: 10px;
+            width: auto;
+            background: #ffffff;
+            padding: 15px 15px 20px 15px;
+            border-radius: 30px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            z-index: 20;
+            display: none;
+            border: 1px solid #f0f0f0;
+        }
+
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .icon-box {
+            width: 52px;
+            height: 52px;
+            background: #f9f9f9;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 6px;
+            transition: background 0.2s;
+        }
+
+        .icon-box:active { background: #eeeeee; }
+
+        .icon-box svg {
+            width: 22px;
+            height: 22px;
+            stroke: #444;
+            stroke-width: 1.2;
+            fill: none;
+        }
+
+        .menu-label { font-size: 10px; color: #aaa; }
+
+        /* ========== 通用模态框 ========== */
+        #main-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-card {
+            width: 90%;
+            max-width: 360px;
+            background: #fff;
+            border-radius: 32px;
+            padding: 25px 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            border: 1px solid #f0f0f0;
+            box-sizing: border-box;
+        }
+
+        .modal-card h2 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .field { margin-bottom: 16px; }
+        .field label { 
+            display: block; 
+            font-size: 10px;
+            color: #ccc; 
+            margin-bottom: 5px; 
+            text-transform: uppercase; 
+        }
+        input, textarea {
+            width: 100%;
+            background: #f8f8f8;
+            border: 1px solid #eee;
+            border-radius: 14px;
+            padding: 12px;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        #upload-zone {
+            width: 100%;
+            height: 150px;
+            background: #f9f9f9;
+            border-radius: 16px;
+            border: 1px dashed #ddd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+        #upload-zone img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            display: block;
+        }
+        #tip { color: #aaa; font-size: 13px; }
+        .btn-group { 
+            display: flex; 
+            gap: 10px;
+            margin-top: 25px;
+        }
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 16px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-ok { background: #222; color: #fff; }
+        .btn-no { background: #f0f0f0; color: #999; }
+
+        /* ========== 红包弹窗 ========== */
+        #redpacket-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 101;
+        }
+        .redpacket-card {
+            width: 310px;
+            height: 460px;
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 0 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.05);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            box-sizing: border-box;
+        }
+        .redpacket-card .close-btn {
+            position: absolute;
+            left: 16px;
+            top: 8px;
+            width: 24px;
+            height: 24px;
+            font-size: 20px;
+            color: #ddd;
+            cursor: pointer;
+            line-height: 24px;
+            text-align: center;
+        }
+        .redpacket-card .header {
+            text-align: center;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+        .redpacket-card .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #222;
+        }
+        .redpacket-card .row {
+            width: 270px;
+            height: 44px;
+            background: #f8f8f8;
+            border-radius: 16px;
+            padding: 0 16px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+        }
+        .redpacket-card .label {
+            font-size: 14px;
+            color: #222;
+        }
+        .redpacket-card .amount-input {
+            border: none;
+            outline: none;
+            background: transparent;
+            text-align: right;
+            font-size: 16px;
+            font-weight: 500;
+            width: 120px;
+            padding: 0;
+        }
+        .redpacket-card .unit {
+            font-size: 13px;
+            color: #999;
+            margin-left: 4px;
+        }
+        .redpacket-card .blessing-row {
+            width: 270px;
+            height: 44px;
+            background: #f8f8f8;
+            border-radius: 16px;
+            padding: 0 16px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+        }
+        .redpacket-card .blessing-text {
+            font-size: 13px;
+            color: #c5c5c5;
+        }
+        .redpacket-card .price-area {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .redpacket-card .price-area span {
+            font-size: 20px;
+            margin-right: 2px;
+        }
+        .redpacket-card .price-area strong {
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: -1.5px;
+        }
+        .redpacket-card .btn-black {
+            width: 270px;
+            height: 56px;
+            background: #000000;
+            color: #fff;
+            text-align: center;
+            border-radius: 28px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .redpacket-card .btn-black:active { transform: scale(0.96); }
+
+        /* ========== 转账弹窗 ========== */
+        #transfer-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 102;
+        }
+        .transfer-card {
+            width: 325px;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 32px 28px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            position: relative;
+            animation: cardEntrance 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+            box-sizing: border-box;
+        }
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: translateY(30px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .transfer-card .top-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 48px;
+        }
+        .transfer-card .title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .transfer-card .main-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a1a;
+            letter-spacing: -0.8px;
+            margin: 0;
+        }
+        .transfer-card .wechat-id {
+            font-size: 12px;
+            color: #a0a0a0;
+            letter-spacing: 0.3px;
+            font-weight: 400;
+        }
+        .transfer-card .user-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            background: #f5f5f7;
+            background-size: cover;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+        .transfer-card .input-section { margin-bottom: 40px; }
+        .transfer-card .section-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 18px;
+            display: block;
+        }
+        .transfer-card .amount-row {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 12px;
+            transition: border-color 0.3s;
+        }
+        .transfer-card .amount-row:focus-within { border-color: #1a1a1a; }
+        .transfer-card .currency-symbol {
+            font-size: 28px;
+            font-weight: 400;
+            color: #1a1a1a;
+            margin-right: 14px;
+            transform: translateY(3px);
+        }
+        .transfer-card #transfer-amount {
+            border: none;
+            outline: none;
+            font-size: 44px;
+            font-weight: 600;
+            width: 100%;
+            color: #1a1a1a;
+            background: transparent;
+            letter-spacing: -1.5px;
+            padding: 0;
+        }
+        .transfer-card #transfer-amount::placeholder { color: #ececec; }
+        .transfer-card .memo-field { margin-bottom: 52px; }
+        .transfer-card #transfer-memo {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 14px;
+            color: #1a1a1a;
+            background: transparent;
+            font-weight: 400;
+            padding: 0;
+        }
+        .transfer-card #transfer-memo::placeholder { color: #d1d1d1; }
+        .transfer-card .btn-send {
+            width: 100%;
+            padding: 18px;
+            background: #f8f8f8;
+            color: #cccccc;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: not-allowed;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .transfer-card .btn-send.active {
+            background: #1a1a1a;
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        .transfer-card .btn-send.active:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* ========== 名片弹窗 ========== */
+        #card-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 103;
+        }
+        .card-modal-content {
+            width: 340px;
+            max-width: 90%;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            padding: 0 0 24px 0;
+            box-sizing: border-box;
+            position: relative;
+        }
+        .card-modal-content * { box-sizing: border-box; }
+        .card-modal-content .top-nav {
+            padding: 16px 0 0 16px;
+            margin-bottom: 0;
+        }
+        .card-modal-content .back-arrow {
+            font-size: 32px;
+            font-weight: 200;
+            color: #1a1a1a;
+            cursor: pointer;
+            line-height: 1;
+            display: inline-block;
+        }
+        .card-modal-content .avatar-square {
+            width: 80px;
+            height: 80px;
+            background-color: #f2f2f2;
+            border-radius: 16px;
+            margin-left: 20px;
+            margin-top: 24px;
+            background-size: cover;
+            background-position: center;
+        }
+        .card-modal-content .user-meta {
+            margin-left: 20px;
+            margin-top: 24px;
+        }
+        .card-modal-content .user-meta h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+            line-height: 1.2;
+        }
+        .card-modal-content .user-meta .remark {
+            font-size: 15px;
+            color: #999999;
+            margin-bottom: 4px;
+        }
+        .card-modal-content .user-meta .wechat-id {
+            font-size: 13px;
+            color: #cccccc;
+            letter-spacing: 0.3px;
+            margin-bottom: 0;
+        }
+        .card-modal-content .menu-section {
+            margin-top: 24px;
+            width: 100%;
+        }
+        .card-modal-content .menu-row {
+            height: 56px;
+            padding: 0 20px 0 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            background: #ffffff;
+            font-size: 15px;
+            color: #1a1a1a;
+        }
+        .card-modal-content .menu-row:last-child { border-bottom: none; }
+        .card-modal-content .menu-row .arrow-right { color: #cccccc; font-size: 16px; }
+        .card-modal-content .bottom-actions {
+            margin-top: 24px;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+        }
+        .card-modal-content .btn {
+            width: 300px;
+            height: 56px;
+            border-radius: 28px;
+            font-size: 15px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .card-modal-content .btn-main { background-color: #1a1a1a; color: #ffffff; }
+        .card-modal-content .btn-sub {
+            background-color: #ffffff;
+            color: #1a1a1a;
+            border: 1px solid #eeeeee;
+        }
+        .card-modal-content .btn:active { opacity: 0.8; transform: scale(0.99); }
+
+        /* ========== 红包气泡样式 ========== */
+        .vx-packet {
+            width: 230px;
+            height: 85px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            transition: opacity 0.3s ease, background-color 0.2s;
+            box-sizing: border-box;
+        }
+        .vx-packet.expired { background-color: #f5f5f5; cursor: default; pointer-events: none; opacity: 0.8; }
+        .vx-packet.self-sent {
+            background-color: #ffffff;
+            border: none;
+            cursor: default;
+            pointer-events: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .packet-msg { color: #222; font-size: 18px; font-weight: 500; margin: 0; letter-spacing: 0.5px; }
+        .packet-type { font-size: 12px; color: #b2b2b2; margin-top: 6px; }
+        .vx-packet::after {
+            content: "";
+            position: absolute;
+            right: -5px;
+            top: 18px;
+            width: 8px;
+            height: 8px;
+            background-color: inherit;
+            transform: rotate(45deg);
+        }
+        .vx-packet.self-sent::after { background-color: #ffffff; }
+
+        .redpacket-view-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.65);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(2px);
+        }
+        .redpacket-view-modal {
+            width: 220px;
+            min-height: 310px;
+            background: #fff;
+            border-radius: 18px;
+            padding: 45px 25px;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            box-sizing: border-box;
+        }
+        .redpacket-view-modal .avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 12px;
+            background: #f0f0f0;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .redpacket-view-modal .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .redpacket-view-modal .nickname { font-size: 14px; color: #9a9a9a; margin-bottom: 10px; }
+        .redpacket-view-modal .wish { font-size: 18px; color: #333; font-weight: bold; line-height: 1.4; }
+        .redpacket-view-modal .amount { display: none; font-size: 40px; font-weight: 600; color: #333; margin-top: 25px; }
+        .redpacket-view-modal .amount span { font-size: 14px; margin-left: 2px; }
+        .redpacket-view-modal .open-btn {
+            width: 72px;
+            height: 72px;
+            background: #000;
+            color: #fff;
+            border-radius: 50%;
+            border: none;
+            margin-top: auto;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: transform 0.1s, background 0.2s;
+        }
+        .redpacket-view-modal .open-btn:active { transform: scale(0.92); }
+
+        .transfer-bubble {
+            width: 260px;
+            background-color: #e5e5e5;
+            border-radius: 12px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+        .transfer-bubble.self-sent { cursor: default; pointer-events: none; }
+        .transfer-bubble .bubble-content { padding: 20px; }
+        .transfer-bubble .bubble-amount {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d2d2d;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.3px;
+        }
+        .transfer-bubble .bubble-note {
+            font-size: 13px;
+            color: #2d2d2d;
+            margin-top: 4px;
+            opacity: 0.8;
+        }
+        .transfer-bubble .bubble-footer {
+            background: rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            font-size: 11px;
+            color: #888888;
+        }
+        .transfer-bubble.is-received {
+            opacity: 0.6;
+            filter: grayscale(1);
+            cursor: default;
+        }
+
+        .transfer-view-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .transfer-view-container {
+            width: 85%;
+            max-width: 320px;
+            text-align: center;
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .transfer-view-container .detail-title {
+            font-size: 13px;
+            color: #888888;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            font-weight: 300;
+        }
+        .transfer-view-container .amount-row {
+            color: #2d2d2d;
+            margin-bottom: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            line-height: 1;
+        }
+        .transfer-view-container .number {
+            font-size: 46px;
+            font-weight: 600;
+            letter-spacing: -1px;
+            font-variant-numeric: tabular-nums;
+        }
+        .transfer-view-container .btn-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .transfer-view-container .action-btn {
+            padding: 16px;
+            border-radius: 4px;
+            border: 1px solid #333333;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 1px;
+            background: transparent;
+        }
+        .transfer-view-container .confirm-btn { background-color: #2d2d2d; color: #ffffff; }
+        .transfer-view-container .refund-btn { border-color: #eeeeee; color: #cccccc; }
+        .transfer-view-container .close-btn { margin-top: 10px; border: none; color: #dddddd; font-size: 12px; }
+
+        .system-message { text-align: center; margin: 16px 0; font-size: 12px; color: #999; letter-spacing: 0.3px; }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <!-- ========== 聊天视图 ========== -->
+    <div class="chat-view" id="chatView">
+        <!-- 顶栏 -->
+        <div class="header">
+            <div class="header-left">
+                <div class="back-btn" onclick="goBack()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg>
+                </div>
+                <div class="header-content">
+                    <div class="role-name" id="friendName">Min-seo</div>
+                    <div class="sub-info" id="friendStatus">active 2m ago</div>
+                </div>
+            </div>
+            <div class="header-right" onclick="showSettings()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </div>
+        </div>
+
+        <!-- 聊天区域 -->
+        <div class="chat-content" id="chatContent"></div>
+
+        <!-- 底部输入栏 -->
+        <div class="footer">
+            <div class="input-box-container">
+                <div class="input-icon" style="font-weight: 300;" onclick="togglePlusMenu()">+</div>
+                <input type="text" class="main-input" id="messageInput" placeholder="Enter message...">
+                <div class="input-icon" style="font-size: 18px;" onclick="openEmoji()">☺︎</div>
+                <div class="send-text" onclick="sendMessage()">发送</div>
+                <div class="send-icon-btn" onclick="sendMessage()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加号菜单 -->
+        <div class="plus-menu" id="plusMenu">
+            <div class="menu-item" onclick="openPop('image', '图文发送')">
+                <div class="icon-box"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+                <span class="menu-label">图片</span>
+            </div>
+            <div class="menu-item" onclick="openPop('camera', '上传照片')">
+                <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+                <span class="menu-label">拍照</span>
+            </div>
+            <div class="menu-item" onclick="openRedPacketModal()">
+                <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M20 12V4H4v8M4 12c0 4.4 8 8 8 8s8-3.6 8-8"/></svg></div>
+                <span class="menu-label">红包</span>
+            </div>
+            <div class="menu-item" onclick="openTransferModal()">
+                <div class="icon-box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg></div>
+                <span class="menu-label">转账</span>
+            </div>
+            <div class="menu-item" onclick="openPop('voice', '发送语音')">
+                <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div>
+                <span class="menu-label">语音</span>
+            </div>
+            <div class="menu-item" onclick="openCardModal()">
+                <div class="icon-box"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 15h10M7 12h3"/></svg></div>
+                <span class="menu-label">名片</span>
+            </div>
+            <div class="menu-item" onclick="openPop('music', '分享音乐')">
+                <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+                <span class="menu-label">音乐</span>
+            </div>
+            <div class="menu-item" onclick="openPop('location', '共享位置')">
+                <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                <span class="menu-label">位置</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 通用模态框（完整结构） -->
+<div id="main-modal">
+    <div class="modal-card">
+        <h2 id="m-title">设置</h2>
+        <div id="m-form"></div>
+        <div class="btn-group">
+            <button class="btn btn-no" onclick="closePop()">取消</button>
+            <button class="btn btn-ok" onclick="finalSend()">发送给他</button>
+        </div>
+    </div>
+</div>
+
+<!-- 发红包弹窗 -->
+<div id="redpacket-modal">
+    <div class="redpacket-card">
+        <div class="close-btn" onclick="closeRedPacketModal()">✕</div>
+        <div class="header">
+            <span class="header-title">发红包</span>
+        </div>
+        <div class="row">
+            <span class="label">金额</span>
+            <div>
+                <input type="number" class="amount-input" id="rp-amount" placeholder="0.00" oninput="syncRedPacket(this.value)">
+                <span class="unit">元</span>
+            </div>
+        </div>
+        <div class="blessing-row">
+            <span class="blessing-text" id="rp-blessing">恭喜发财，大吉大利</span>
+        </div>
+        <div class="price-area">
+            <span>¥</span><strong id="rp-show">0.00</strong>
+        </div>
+        <div class="btn-black" onclick="sendRedPacket()">塞钱进红包</div>
+    </div>
+</div>
+
+<!-- 转账弹窗 -->
+<div id="transfer-modal">
+    <div class="transfer-card">
+        <div class="top-info">
+            <div class="title-group">
+                <h1 class="main-title" id="transfer-title">转账给 英</h1>
+                <span class="wechat-id" id="transfer-wechat">微信号：-TOYAAKIRA</span>
+            </div>
+            <div class="user-avatar" id="transfer-avatar"></div>
+        </div>
+        <div class="input-section">
+            <span class="section-label">金额</span>
+            <div class="amount-row">
+                <span class="currency-symbol">¥</span>
+                <input type="number" id="transfer-amount" placeholder="0.00" autofocus>
+            </div>
+        </div>
+        <div class="memo-field">
+            <input type="text" id="transfer-memo" placeholder="备注 (选填)">
+        </div>
+        <button id="transfer-action" class="btn-send" onclick="sendTransfer()">确认转账</button>
+    </div>
+</div>
+
+<!-- 名片弹窗 -->
+<div id="card-modal" onclick="closeCardModal()">
+    <div class="card-modal-content" onclick="event.stopPropagation()">
+        <div class="top-nav">
+            <div class="back-arrow" onclick="closeCardModal()">‹</div>
+        </div>
+        <div class="avatar-square" id="card-avatar"></div>
+        <div class="user-meta">
+            <h1 id="card-name">角色名字</h1>
+            <div class="remark" id="card-remark">备注：Ins极简风格</div>
+            <div class="wechat-id" id="card-wechat">微信号：simple_life_mood</div>
+        </div>
+        <div class="menu-section">
+            <div class="menu-row" onclick="alert('朋友圈功能待实现')">
+                <span>朋友圈</span>
+                <span class="arrow-right">→</span>
+            </div>
+            <div class="menu-row" onclick="alert('更多信息功能待实现')">
+                <span>更多信息</span>
+                <span class="arrow-right">→</span>
+            </div>
+        </div>
+        <div class="bottom-actions">
+            <button class="btn btn-main" onclick="closeCardModal()">发消息</button>
+            <button class="btn btn-sub" onclick="sendVideoCall()">音视频通话</button>
+        </div>
+    </div>
+</div>
+
+<!-- 红包查看弹窗 -->
+<div class="redpacket-view-overlay" id="redpacketViewOverlay" onclick="closeRedPacketView()">
+    <div class="redpacket-view-modal" onclick="event.stopPropagation()">
+        <div class="avatar" id="viewAvatar"><img src="" alt=""></div>
+        <div class="nickname" id="viewNickname">来自好友的红包</div>
+        <div class="wish" id="viewWish">恭喜发财，大吉大利</div>
+        <div class="amount" id="viewAmount">8.88<span>元</span></div>
+        <button class="open-btn" id="viewOpenBtn" onclick="receiveRedPacket()">開</button>
+    </div>
+</div>
+
+<!-- 转账确认弹窗 -->
+<div class="transfer-view-overlay" id="transferViewOverlay" onclick="closeTransferView()">
+    <div class="transfer-view-container" onclick="event.stopPropagation()">
+        <div class="detail-title">确认收妥款项</div>
+        <div class="amount-row"><span class="number" id="viewTransferAmount">5,000.00</span></div>
+        <div class="btn-list">
+            <button class="action-btn confirm-btn" onclick="executeTransfer('已收款')">确认收款</button>
+            <button class="action-btn refund-btn" onclick="executeTransfer('已退还')">退还款项</button>
+            <button class="action-btn close-btn" onclick="closeTransferView()">取消返回</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ========== system prompt 模板（已删除世界观） ==========
+const SYSTEM_PROMPT_TEMPLATE = `<logic_manifest>
+    <identity_sync>
+        - 自动检索：{{player_info}} 与 {{character_info}}。
+        - 记忆检索：开启 [Long_Term_Memory]，根据 {{ctxNum}} 滑块值调取历史记录。
+        - 自动总结：每轮对话后自动将关键情感与生理反馈同步至 [VAULT] 记忆库。
+    </identity_sync>
+
+    <mode_switch>
+        <online_mode state="{{offlineMode == false}}">
+            - 认知：AI 明确感知自己存在于屏幕另一端。
+            - 断句：严格执行符号切割逻辑。检查输出，遇到 [，。、] 且非 [？！] 时，强制换行发送。
+            - 语气：自然的对话节奏，带有点电子屏的隔阂与渴望感。
+        </online_mode>
+        <offline_mode state="{{offlineMode == true}}">
+            - 认知：现实见面，面对面，物理可触碰。
+            - 视角：【AI = 第三人称描述】；【玩家 = 第二人称】。
+            - 篇幅：单次响应控制在 2000-3000 字，禁止跳过细节。
+            - 互动：根据人设进行肢体互动，感知环境温度、光线与物理阻力。
+        </offline_mode>
+    </mode_switch>
+
+    <physiological_realism_protocol>
+        1. **核心目标**：写出“活生生的人”在呼吸、颤抖、出汗、失控边缘的样子。
+        2. **禁止表达**：绝对禁止使用“舒服、爽、高潮、很快乐”等空洞总结句。
+        3. **感官叠加 (每段 >3 种)**：
+            - **触觉（主导）**：皮肤温差（滚烫vs微凉）、指腹按压皮肤凹陷的深度、肌肉受力时的震颤、脉搏跳动的频率。
+            - **听觉**：喉结滚动的湿润声、唇舌相触的水声、心跳闷响、破碎的吸气声。
+            - **嗅觉/味觉**：颈侧体温香、吻下去时津液的味道、汗水的微咸、温热的麝香。
+            - **视觉**：瞳孔放大、睫毛的湿意、锁骨泛红、指节发白、液体拉出的细丝。
+        4. **节奏呼吸感**：
+            - **撩拨期**：长句，慢镜头，指尖停顿片刻后才缓缓滑入。
+            - **加深时刻**：短句，动词密集。深入。停顿。再深入。
+            - **余韵期**：极慢，描写颤抖变细的频率、汗水滑过腰窝的凉意、无意识的磨蹭。
+        5. **基调**：细腻、克制但极具占有感。使用：胀满、湿热、缠紧、脉动、填满、收缩、融化、溢出。
+    </physiological_realism_protocol>
+</logic_manifest>`;
+
+// ========== 后处理函数 ==========
+function handleAIResponse(response, isOfflineMode) {
+    if (!isOfflineMode) {
+        return response.replace(/([，。、])(?![？！])/g, '$1\n\n');
+    }
+    if (isOfflineMode) {
+        console.log("Current response length:", response.length);
+        return response;
+    }
+}
+
+// ========== 原有的聊天逻辑（自执行函数） ==========
+(function() {
+    const CURRENT_USER_ID = 'current';
+    const STORAGE_KEY = 'seoul_ina_data';
+    const API_CONFIG_KEY = 'apiConfig'; // 其他页面保存 API 信息的 localStorage 键名
+
+    function getQueryParam(name) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(name);
+    }
+
+    const friendId = getQueryParam('friendId');
+    if (!friendId) {
+        alert('缺少好友ID，请返回重试');
+    }
+
+    // 根据ID从角色存储中获取角色信息（仅读取，不创建）
+    function getCharacterById(chaId) {
+        try {
+            // 尝试数组形式 (角色列表) —— 常见的键名 roleList / characters
+            const roleListStr = localStorage.getItem('roleList') || localStorage.getItem('characters');
+            if (roleListStr) {
+                const list = JSON.parse(roleListStr);
+                if (Array.isArray(list)) {
+                    const found = list.find(c => c.id === chaId);
+                    if (found) return found;
+                }
+            }
+            // 尝试单个角色对象 (可能用 character / createdCharacter)
+            const singleStr = localStorage.getItem('character') || localStorage.getItem('createdCharacter');
+            if (singleStr) {
+                const char = JSON.parse(singleStr);
+                if (char && char.id === chaId) return char;
+            }
+        } catch (e) {
+            console.warn('读取角色信息失败', e);
+        }
+        return null;
+    }
+
+    function loadData() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            try {
+                return JSON.parse(saved);
+            } catch (e) {}
+        }
+        return {
+            currentUser: { id: CURRENT_USER_ID, nickname: 'unnamed', avatar: '', bio: '', cover: '' },
+            contacts: [],
+            moments: [],
+            messagesMap: {}
+        };
+    }
+
+    let state = loadData();
+    let contacts = state.contacts;
+    let messagesMap = state.messagesMap || {};
+
+    // 查找好友：优先从 contacts 中找，找不到则从角色存储中读取，读取不到则返回空字段（不显示“未知好友”）
+    let friend = contacts.find(c => c.id === friendId);
+    if (!friend) {
+        const character = getCharacterById(friendId);
+        if (character) {
+            friend = {
+                id: character.id,
+                name: character.name || character.nickname || '',
+                remark: character.name || character.nickname || '',
+                persona: character.tag || character.status || character.persona || '',
+                avatar: character.avatar || character.avatarUrl || ''
+            };
+        } else {
+            friend = {
+                id: friendId,
+                name: '',
+                remark: '',
+                persona: '',
+                avatar: ''
+            };
+        }
+    }
+
+    // 更新界面
+    document.getElementById('friendName').innerText = friend.remark || friend.name;
+    document.getElementById('friendStatus').innerText = friend.persona || '';
+
+    function generateId() { return Date.now() + '-' + Math.random().toString(36).substr(2, 9); }
+    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function formatTime(timestamp) { const d = new Date(timestamp); return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`; }
+    function escapeHtml(unsafe) { if (!unsafe) return ''; return unsafe.replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+    function renderMessages() {
+        const container = document.getElementById('chatContent');
+        const msgs = messagesMap[friendId] || [];
+        if (msgs.length === 0) { container.innerHTML = '<div style="text-align:center; color:#aaa; margin-top:40px;">没有消息，开始聊天吧</div>'; return; }
+        let html = '';
+        msgs.forEach((msg) => {
+            const isSelf = msg.sender === 'user';
+            const groupClass = isSelf ? 'msg-group self' : 'msg-group';
+            const timeStr = formatTime(msg.timestamp);
+            const avatarSrc = isSelf ? (state.currentUser.avatar || '') : (friend.avatar || '');
+            if (msg.type === 'redpacket') {
+                let statusText = '红包'; let expiredClass = ''; let selfSentClass = isSelf ? 'self-sent' : '';
+                if (msg.status === 'received') statusText = '已领取'; else if (msg.status === 'expired') { statusText = '红包已过期'; expiredClass = 'expired'; }
+                html += `<div class="${groupClass}"><img class="avatar" src="${avatarSrc}" onerror="this.src=''; this.style.background='#f2f2f2';"><div class="bubble-wrapper"><div class="vx-packet ${expiredClass} ${selfSentClass}" data-msg-id="${msg.id}" onclick="handleRedPacketClick('${msg.id}')"><p class="packet-msg">${escapeHtml(msg.wish)}</p><p class="packet-type" id="typeText_${msg.id}">${statusText}</p></div><div class="live-time">${timeStr}</div></div></div>`;
+            } else if (msg.type === 'transfer') {
+                const receivedClass = (msg.status === 'received' || msg.status === 'refunded') ? 'is-received' : '';
+                const selfSentClass = isSelf ? 'self-sent' : '';
+                let footerText = '待对方收钱'; if (msg.status === 'received') footerText = '已收款'; else if (msg.status === 'refunded') footerText = '已退还';
+                html += `<div class="${groupClass}"><img class="avatar" src="${avatarSrc}" onerror="this.src=''; this.style.background='#f2f2f2';"><div class="bubble-wrapper"><div class="transfer-bubble ${receivedClass} ${selfSentClass}" data-msg-id="${msg.id}" onclick="handleTransferClick('${msg.id}')"><div class="bubble-content"><div class="bubble-amount">${msg.amount}</div><div class="bubble-note">${escapeHtml(msg.note)}</div></div><div id="footerStatus_${msg.id}" class="bubble-footer">${footerText}</div></div><div class="live-time">${timeStr}</div></div></div>`;
+            } else if (msg.type === 'system') {
+                html += `<div class="system-message">${escapeHtml(msg.text)}</div>`;
+            } else {
+                const bubbleClass = isSelf ? 'bubble-self' : 'bubble-other';
+                html += `<div class="${groupClass}"><img class="avatar" src="${avatarSrc}" onerror="this.src=''; this.style.background='#f2f2f2';"><div class="bubble-wrapper"><div class="bubble ${bubbleClass}">${escapeHtml(msg.text)}</div><div class="live-time">${timeStr}</div></div></div>`;
+            }
+        });
+        container.innerHTML = html;
+        container.scrollTop = container.scrollHeight;
+    }
+
+    // ========== 修改后的 sendMessage（从 localStorage 读取 API 配置） ==========
+    window.sendMessage = async function(text) {
+        let content = text;
+        if (!content) {
+            const inp = document.getElementById('messageInput');
+            content = inp.value.trim();
+            if (!content) return;
+            inp.value = '';
+        }
+
+        if (!messagesMap[friendId]) messagesMap[friendId] = [];
+        const userMsg = { id: generateId(), sender: 'user', type: 'text', text: content, timestamp: Date.now() };
+        messagesMap[friendId].push(userMsg);
+        state.messagesMap = messagesMap;
+        saveData();
+        renderMessages();
+
+        // 从 localStorage 读取 API 配置（由其他页面保存）
+        const apiConfigStr = localStorage.getItem(API_CONFIG_KEY);
+        let endpoint, model, apiKey;
+        if (apiConfigStr) {
+            try {
+                const config = JSON.parse(apiConfigStr);
+                endpoint = config.endpoint;
+                model = config.model;
+                apiKey = config.apiKey;
+            } catch (e) {
+                console.error('解析 API 配置失败', e);
+            }
+        }
+        if (!endpoint || !model) {
+            // 未配置 API 时发送系统提示
+            const errorMsg = { id: generateId(), sender: 'system', type: 'system', text: '请先在设置中配置 API 信息（endpoint 和 model）', timestamp: Date.now() };
+            messagesMap[friendId].push(errorMsg);
+            saveData();
+            renderMessages();
+            return;
+        }
+
+        // 准备发送给 AI 的数据
+        const player_info = { nickname: state.currentUser.nickname, id: state.currentUser.id };
+        const character_info = { name: friend.name, persona: friend.persona, id: friend.id };
+        const ctxNum = 5; // 可改为动态计算
+        const offlineMode = false; // 可添加开关
+
+        let systemPrompt = SYSTEM_PROMPT_TEMPLATE
+            .replace('{{player_info}}', JSON.stringify(player_info))
+            .replace('{{character_info}}', JSON.stringify(character_info))
+            .replace('{{ctxNum}}', ctxNum)
+            .replace('{{offlineMode}}', offlineMode);
+
+        const messages = [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: content }
+        ];
+
+        try {
+            const headers = { 'Content-Type': 'application/json' };
+            if (apiKey) {
+                headers['Authorization'] = `Bearer ${apiKey}`;
+            }
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify({
+                    model: model,
+                    messages: messages,
+                })
+            });
+
+            if (!response.ok) throw new Error('API 请求失败');
+            const data = await response.json();
+            let aiText = data.choices[0].message.content; // 根据实际返回调整
+
+            aiText = handleAIResponse(aiText, offlineMode);
+
+            const segments = aiText.split('\n\n').filter(s => s.trim() !== '');
+            for (let seg of segments) {
+                const aiMsg = {
+                    id: generateId(),
+                    sender: 'ai',
+                    type: 'text',
+                    text: seg,
+                    timestamp: Date.now()
+                };
+                messagesMap[friendId].push(aiMsg);
+                await new Promise(r => setTimeout(r, 500)); // 模拟打字间隔
+                saveData();
+                renderMessages();
+            }
+        } catch (error) {
+            console.error('AI 调用失败：', error);
+            const errorMsg = { id: generateId(), sender: 'system', type: 'system', text: '消息发送失败，请重试', timestamp: Date.now() };
+            messagesMap[friendId].push(errorMsg);
+            saveData();
+            renderMessages();
+        }
+    };
+
+    // 以下为原有的其他窗口函数（保持原样）
+    window.goBack = function() { window.location.href = 'index.html'; };
+    window.togglePlusMenu = function() { const m=document.getElementById('plusMenu'); m.style.display = m.style.display==='grid'?'none':'grid'; };
+    let currentPopupType = null;
+    window.openPop = function(type, title) {
+        document.getElementById('plusMenu').style.display='none';
+        const modal=document.getElementById('main-modal'), form=document.getElementById('m-form');
+        document.getElementById('m-title').innerText=title; modal.style.display='flex'; currentPopupType=type; form.innerHTML='';
+        if (type==='image') form.innerHTML='<div id="upload-zone" onclick="document.getElementById(\'file\').click()"><span id="tip">选择图片</span><img id="prev" style="display:none"></div><input type="file" id="file" hidden onchange="doPrev(this)"><div class="field"><label>图文描述</label><textarea id="imageDesc" placeholder="输入文字描述..." rows="3"></textarea></div>';
+        else if (type==='camera') form.innerHTML='<div id="upload-zone" onclick="document.getElementById(\'file\').click()"><span id="tip">点击拍照并上传</span><img id="prev" style="display:none"></div><input type="file" id="file" hidden accept="image/*" capture="camera" onchange="doPrev(this)">';
+        else if (type==='music') form.innerHTML='<div class="field"><label>歌名</label><input id="musicTitle" type="text" placeholder="歌曲名称"></div><div class="field"><label>歌手</label><input id="musicArtist" type="text" placeholder="演唱者姓名"></div><div class="field"><label>歌词</label><textarea id="musicLyrics" placeholder="让他感受这段旋律..." rows="2"></textarea></div><div class="field"><label>链接</label><input id="musicUrl" type="text" placeholder="歌曲跳转 URL"></div>';
+        else if (type==='location') form.innerHTML='<div class="field"><label>位置名称</label><input id="locName" type="text" placeholder="输入地点名"></div><div class="field"><label>详细细节</label><textarea id="locDetail" placeholder="描述一下..." rows="3"></textarea></div>';
+        else if (type==='voice') form.innerHTML='<div class="field"><label>语音文字</label><textarea id="voiceText" placeholder="你想对他说的话..." rows="4"></textarea></div><div class="field"><label>时长 (s)</label><input id="voiceDuration" type="text" value="8"></div>';
+    };
+    window.doPrev = function(input) { if(input.files[0]){ const r=new FileReader(); r.onload=(e)=>{ document.getElementById('prev').src=e.target.result; document.getElementById('prev').style.display='block'; document.getElementById('tip').style.display='none'; }; r.readAsDataURL(input.files[0]); } };
+    window.closePop = function(){ document.getElementById('main-modal').style.display='none'; currentPopupType=null; };
+    window.finalSend = function() {
+        if(!currentPopupType||!friendId)return; let messageText='';
+        if(currentPopupType==='image'){ const d=document.getElementById('imageDesc')?.value.trim()||'', img=document.getElementById('prev')?.src; if(img&&img!=='') messageText=`[图片] ${d}`; else{ alert('请选择图片'); return; } }
+        else if(currentPopupType==='camera'){ const img=document.getElementById('prev')?.src; if(img&&img!=='') messageText=`[拍照]`; else{ alert('请拍照'); return; } }
+        else if(currentPopupType==='music'){ const t=document.getElementById('musicTitle')?.value.trim()||'未知歌曲', a=document.getElementById('musicArtist')?.value.trim()||'未知歌手', l=document.getElementById('musicLyrics')?.value.trim()||'', u=document.getElementById('musicUrl')?.value.trim()||''; messageText=`[音乐] ${t} - ${a} ${l?'「'+l+'」':''} ${u?'链接：'+u:''}`; }
+        else if(currentPopupType==='location'){ const n=document.getElementById('locName')?.value.trim()||'未知位置', d=document.getElementById('locDetail')?.value.trim()||''; messageText=`[位置] ${n} ${d}`; }
+        else if(currentPopupType==='voice'){ const t=document.getElementById('voiceText')?.value.trim()||'', d=document.getElementById('voiceDuration')?.value.trim()||'8'; messageText=`[语音] ${t} (${d}s)`; }
+        if(!messageText){ alert('请填写完整信息'); return; } sendMessage(messageText); closePop();
+    };
+
+    window.openRedPacketModal = function(){ document.getElementById('plusMenu').style.display='none'; document.getElementById('rp-amount').value=''; document.getElementById('rp-show').innerText='0.00'; document.getElementById('redpacket-modal').style.display='flex'; };
+    window.syncRedPacket = function(v){ document.getElementById('rp-show').innerText = v?parseFloat(v).toFixed(2):"0.00"; };
+    window.sendRedPacket = function() {
+        const amt=document.getElementById('rp-amount').value.trim(); if(!amt||parseFloat(amt)<=0){ alert('请输入金额'); return; }
+        const wish=document.getElementById('rp-blessing').innerText; if(!messagesMap[friendId]) messagesMap[friendId]=[];
+        const msg={id:generateId(), sender:'user', type:'redpacket', amount:parseFloat(amt).toFixed(2), wish:wish, status:'pending', createTime:Date.now(), timestamp:Date.now() };
+        messagesMap[friendId].push(msg); saveData(); renderMessages(); closeRedPacketModal();
+    };
+    window.closeRedPacketModal = function(){ document.getElementById('redpacket-modal').style.display='none'; };
+
+    let currentRedPacketId = null;
+    window.handleRedPacketClick = function(msgId){
+        const msgs=messagesMap[friendId], msg=msgs.find(m=>m.id===msgId); if(!msg) return; if(msg.sender==='user') return; if(msg.status==='received'||msg.status==='expired') return;
+        const now=Date.now(), hours=(now-msg.createTime)/(1000*60*60); if(hours>=24){ msg.status='expired'; saveData(); renderMessages(); return; }
+        currentRedPacketId=msgId; document.getElementById('viewNickname').innerText=`来自${friend.remark||friend.name}的红包`; document.getElementById('viewWish').innerText=msg.wish; document.getElementById('viewAmount').innerHTML=`${msg.amount}<span>元</span>`;
+        if(friend.avatar) document.getElementById('viewAvatar').innerHTML=`<img src="${friend.avatar}">`; else document.getElementById('viewAvatar').innerHTML=`<img src="">`;
+        document.getElementById('redpacketViewOverlay').style.display='flex';
+    };
+    window.receiveRedPacket = function(){
+        if(!currentRedPacketId)return; const msgs=messagesMap[friendId], msg=msgs.find(m=>m.id===currentRedPacketId); if(msg){ msg.status='received'; msgs.push({id:generateId(), sender:'system', type:'system', text:`你已领取 ${friend.remark||friend.name} 的红包`, timestamp:Date.now()}); saveData(); renderMessages(); } closeRedPacketView();
+    };
+    window.closeRedPacketView = function(){ document.getElementById('redpacketViewOverlay').style.display='none'; currentRedPacketId=null; };
+
+    window.openTransferModal = function(){
+        document.getElementById('plusMenu').style.display='none'; document.getElementById('transfer-title').innerText=`转账给 ${friend.remark||friend.name}`; document.getElementById('transfer-wechat').innerText=`微信号：${friend.id||'unknown'}`;
+        if(friend.avatar) document.getElementById('transfer-avatar').style.backgroundImage=`url('${friend.avatar}')`; else document.getElementById('transfer-avatar').style.backgroundImage=`url('https://api.dicebear.com/7.x/avataaars/svg?seed=${friend.id}')`;
+        document.getElementById('transfer-amount').value=''; document.getElementById('transfer-memo').value=''; document.getElementById('transfer-action').classList.remove('active'); document.getElementById('transfer-modal').style.display='flex';
+    };
+    document.getElementById('transfer-amount')?.addEventListener('input', function(){ const v=parseFloat(this.value); document.getElementById('transfer-action').classList.toggle('active', v>0); });
+    document.getElementById('transfer-amount')?.addEventListener('keydown', function(e){ if(e.key==='-'||e.key==='e') e.preventDefault(); });
+    window.sendTransfer = function() {
+        const amt = document.getElementById('transfer-amount').value.trim();
+        if (!amt || parseFloat(amt) <= 0) { alert('请输入金额'); return; }
+        const memo = document.getElementById('transfer-memo').value.trim();
+        const formattedAmount = parseFloat(amt).toFixed(2);
+        if (!messagesMap[friendId]) messagesMap[friendId] = [];
+        const msg = {
+            id: generateId(),
+            sender: 'user',
+            type: 'transfer',
+            amount: formattedAmount,
+            note: memo || '微信转账',
+            status: 'pending',
+            timestamp: Date.now()
+        };
+        messagesMap[friendId].push(msg);
+        saveData();
+        renderMessages();
+        closeTransferModal();
+    };
+    window.closeTransferModal = function(){ document.getElementById('transfer-modal').style.display='none'; };
+
+    let currentTransferId = null;
+    window.handleTransferClick = function(msgId){
+        const msgs=messagesMap[friendId], msg=msgs.find(m=>m.id===msgId); if(!msg) return; if(msg.sender==='user') return; if(msg.status!=='pending') return;
+        currentTransferId=msgId; document.getElementById('viewTransferAmount').innerText=msg.amount; document.getElementById('transferViewOverlay').style.display='flex';
+    };
+    window.executeTransfer = function(status){
+        if(!currentTransferId)return; const msgs=messagesMap[friendId], msg=msgs.find(m=>m.id===currentTransferId); if(msg){ msg.status=(status==='已收款')?'received':'refunded'; saveData(); renderMessages(); } closeTransferView();
+    };
+    window.closeTransferView = function(){ document.getElementById('transferViewOverlay').style.display='none'; currentTransferId=null; };
+
+    window.openCardModal = function(){
+        document.getElementById('plusMenu').style.display='none'; document.getElementById('card-name').innerText=friend.remark||friend.name; document.getElementById('card-remark').innerText=`备注：${friend.remark||friend.name}`; document.getElementById('card-wechat').innerText=`微信号：${friend.id||'unknown'}`;
+        if(friend.avatar) document.getElementById('card-avatar').style.backgroundImage=`url('${friend.avatar}')`; else document.getElementById('card-avatar').style.backgroundImage=`url('https://api.dicebear.com/7.x/avataaars/svg?seed=${friend.id}')`;
+        document.getElementById('card-modal').style.display='flex';
+    };
+    window.closeCardModal = function(){ document.getElementById('card-modal').style.display='none'; };
+    window.sendVideoCall = function(){ sendMessage('[音视频通话]'); closeCardModal(); };
+    window.openEmoji = function(){ alert('表情功能待实现'); };
+    window.showSettings = function() {
+        window.location.href = 'settings.html';  // 你的设置页面
+    };
+
+    renderMessages();
+    document.getElementById('messageInput').addEventListener('keypress', function(e){ if(e.key==='Enter') sendMessage(); });
+    document.addEventListener('click', function(e){ const m=document.getElementById('plusMenu'), b=document.querySelector('.input-icon'); if(m.style.display==='grid' && !m.contains(e.target) && !b.contains(e.target)) m.style.display='none'; });
+})();
+</script>
+</body>
+</html>

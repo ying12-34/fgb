@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Settings</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --main: #000000;
+            --sub: #b2b2b2;
+            --line: #f2f2f2;
+            --accent: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--main);
+            font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "PingFang SC", sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 0 auto;
+            padding: 100px 28px 60px;
+        }
+
+        .header-section {
+            display: flex;
+            align-items: center; 
+            gap: 16px;
+            margin-bottom: 60px;
+        }
+
+        .back-link {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: opacity 0.2s;
+        }
+
+        .back-link:active { opacity: 0.3; }
+
+        .icon-back {
+            width: 24px;
+            height: 24px;
+            stroke: var(--main);
+            stroke-width: 1.2;
+            fill: none;
+        }
+
+        .title-group h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            line-height: 1;
+        }
+
+        .title-group p {
+            font-size: 10px;
+            color: var(--sub);
+            text-transform: uppercase;
+            margin-top: 6px;
+            letter-spacing: 0.15em;
+        }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--sub);
+            margin-bottom: 14px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .card {
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 32px;
+            background: #fff;
+        }
+
+        .flex-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-fetch {
+            background: var(--main);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 11px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-fetch:active { transform: scale(0.95); }
+
+        input[type="text"] {
+            width: 100%;
+            border: none;
+            border-bottom: 1px solid var(--line);
+            padding: 14px 0;
+            font-size: 14px;
+            background: transparent;
+            outline: none;
+            margin-top: 8px;
+            border-radius: 0;
+        }
+
+        input[type="text"]:focus { border-bottom-color: var(--main); }
+
+        .range-box { margin-top: 24px; }
+        .range-slider {
+            width: 100%;
+            height: 1px;
+            background: var(--line);
+            appearance: none;
+            outline: none;
+        }
+        .range-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px; height: 16px;
+            background: var(--main);
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+
+        .switch {
+            width: 34px; height: 18px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            position: relative;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .switch::after {
+            content: "";
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 14px; height: 14px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+        .switch.active { background: var(--main); }
+        .switch.active::after { transform: translateX(16px); }
+
+        .location-display {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #f9f9f9;
+        }
+        .loc-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .icon-dot {
+            width: 5px; height: 5px;
+            background: var(--main);
+            border-radius: 50%;
+        }
+        .location-city { font-size: 14px; font-weight: 600; }
+        .location-coords { font-size: 12px; color: var(--sub); font-family: monospace; }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .btn-action {
+            background: #fff;
+            border: 1px solid var(--main);
+            color: var(--main);
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-action:active {
+            background: var(--main);
+            color: #fff;
+        }
+
+        .btn-save {
+            width: 100%;
+            background: var(--main);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 40px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: all 0.2s;
+        }
+        .btn-save:active { transform: scale(0.98); }
+
+        /* 新增文本区域样式（如果需要） */
+        textarea {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            background: transparent;
+            outline: none;
+            margin-top: 16px;
+            resize: vertical;
+        }
+        textarea:focus { border-color: var(--main); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header-section">
+            <div class="back-link" onclick="window.history.back()">
+                <svg class="icon-back" viewBox="0 0 24 24">
+                    <path d="M15 18l-6-6 6-6" />
+                </svg>
+            </div>
+            <div class="title-group">
+                <h1>Settings</h1>
+                <p>System Configuration</p>
+            </div>
+        </header>
+
+        <p class="section-label">Service Access</p>
+        <div class="card">
+            <div class="flex-row">
+                <span style="font-size: 15px; font-weight: 500;">模型库管理</span>
+                <button class="btn-fetch" onclick="this.innerText='Fetching...'">拉取模型</button>
+            </div>
+            <div class="input-group">
+                <!-- 添加了 id 以便 JavaScript 获取值 -->
+                <input type="text" id="serviceId" placeholder="服务商 ID">
+                <input type="text" id="apiUrl" placeholder="API 地址">
+                <input type="text" id="accessKey" placeholder="Access Key">
+            </div>
+        </div>
+
+        <p class="section-label">Parameters</p>
+        <div class="card">
+            <div class="flex-row">
+                <span style="font-size: 15px; font-weight: 500;">模型温度</span>
+                <span id="temp-val" style="font-size: 13px; color: var(--sub);">0.7</span>
+            </div>
+            <div class="range-box">
+                <input type="range" class="range-slider" id="temperature" min="0" max="1.5" step="0.1" value="0.7" 
+                       oninput="document.getElementById('temp-val').innerText = this.value">
+            </div>
+        </div>
+
+        <p class="section-label">Perception</p>
+        <div class="card">
+            <div class="flex-row" style="margin-bottom: 24px;">
+                <span style="font-size: 15px; font-weight: 500;">后台通知</span>
+                <div class="switch" onclick="this.classList.toggle('active')"></div>
+            </div>
+            <div class="flex-row">
+                <span style="font-size: 15px; font-weight: 500;">实时地理位置</span>
+                <div class="switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+            
+            <div class="location-display">
+                <div class="loc-item">
+                    <div class="icon-dot"></div>
+                    <div class="location-city">中国, 上海市</div>
+                </div>
+                <div class="location-coords">31.2304° N, 121.4737° E</div>
+            </div>
+        </div>
+
+        <div class="action-row">
+            <button class="btn-action">导出配置</button>
+            <button class="btn-action">导入备份</button>
+        </div>
+
+        <button class="btn-save" onclick="saveSettings()">保存更改</button>
+    </div>
+
+    <script>
+        function saveSettings() {
+            // 获取输入框的值
+            const serviceId = document.getElementById('serviceId').value.trim();
+            const apiUrl = document.getElementById('apiUrl').value.trim();
+            const accessKey = document.getElementById('accessKey').value.trim();
+            const temperature = document.getElementById('temperature').value;
+
+            // 读取本地存储中已有的数据
+            let data = JSON.parse(localStorage.getItem('seoul_ina_data') || '{}');
+
+            // 保存 API 地址为 backendUrl，服务商 ID 为 modelName
+            data.backendUrl = apiUrl;
+            data.modelName = serviceId;
+
+            // 如果聊天页面需要温度参数，可以取消下面注释
+            // data.temperature = temperature;
+
+            // 如果需要保存 Access Key（请谨慎，前端暴露密钥不安全）
+            // data.accessKey = accessKey;
+
+            // 保存回 localStorage
+            localStorage.setItem('seoul_ina_data', JSON.stringify(data));
+
+            alert('配置已保存！');
+        }
+    </script>
+</body>
+</html>
